@@ -67,6 +67,12 @@ func (e *Environment) Units() *units.System {
 	return e.units
 }
 
+// Timezone returns the timezone system. Callers can register extra places
+// with AddLocation.
+func (e *Environment) Timezone() *timezone.System {
+	return e.timezone
+}
+
 // Currency returns the currency system.
 func (e *Environment) Currency() *currency.System {
 	return e.currency

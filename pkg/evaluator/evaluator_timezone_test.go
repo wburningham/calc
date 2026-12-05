@@ -7,6 +7,7 @@ import (
 
 	"github.com/wburningham/calc/pkg/lexer"
 	"github.com/wburningham/calc/pkg/parser"
+	"github.com/wburningham/calc/pkg/timezone"
 )
 
 func TestTimeInLocation(t *testing.T) {
@@ -434,5 +435,27 @@ func TestTimezoneErrorCases(t *testing.T) {
 				t.Errorf("got error %q, want it to contain %q", result.Error, tt.wantError)
 			}
 		})
+	}
+}
+
+func TestEnvironmentTimezoneAddLocation(t *testing.T) {
+	env := NewEnvironment()
+	if err := env.Timezone().AddLocation(&timezone.Location{Name: "Provo", IanaName: "America/Denver", Offset: -7}); err != nil {
+		t.Fatalf("AddLocation() error = %v", err)
+	}
+	e := New(env)
+	// 3pm on 4 Dec 2026 in Provo (MST).
+	e.now = func() time.Time { return time.Date(2026, time.December, 4, 22, 0, 0, 0, time.UTC) }
+
+	expr, err := parser.New(lexer.New("3pm provo in seattle").AllTokens()).Parse()
+	if err != nil {
+		t.Fatalf("Parse error: %v", err)
+	}
+	v := e.Eval(expr)
+	if v.IsError() {
+		t.Fatalf("Eval error: %v", v.Error)
+	}
+	if got, want := v.Date.Format("2 Jan 2006 15:04 MST"), "4 Dec 2026 14:00 PST"; got != want {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
