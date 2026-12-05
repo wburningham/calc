@@ -1216,13 +1216,13 @@ func (e *Evaluator) evalTimeInLocation(node *parser.TimeInLocationExpr) Value {
 }
 
 func (e *Evaluator) evalTimeDifference(node *parser.TimeDifferenceExpr) Value {
-	offset, err := e.env.timezone.GetOffset(node.From, node.To)
+	// Use the offsets in effect now, so DST counts.
+	hours, err := e.env.timezone.Difference(node.From, node.To, e.now())
 	if err != nil {
 		return NewError(err.Error())
 	}
 
 	// Convert to target unit if specified
-	hours := float64(offset)
 	if node.TargetUnit != "" {
 		unit := strings.ToLower(node.TargetUnit)
 		switch unit {

@@ -86,6 +86,10 @@ func TestTimeInLocation(t *testing.T) {
 	}
 }
 
+// differenceClock pins time difference tests to January, when Sydney is on
+// DST and London isn't.
+var differenceClock = time.Date(2026, time.January, 15, 12, 0, 0, 0, time.UTC)
+
 func TestTimeDifference(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -98,14 +102,14 @@ func TestTimeDifference(t *testing.T) {
 			name:       "time difference London Sydney",
 			input:      "time difference London Sydney",
 			wantType:   ValueUnit,
-			wantNumber: 10,
+			wantNumber: 11, // Sydney is on DST in January
 			wantUnit:   "hours",
 		},
 		{
 			name:       "time difference Sydney London",
 			input:      "time difference Sydney London",
 			wantType:   ValueUnit,
-			wantNumber: -10,
+			wantNumber: -11,
 			wantUnit:   "hours",
 		},
 		{
@@ -121,6 +125,7 @@ func TestTimeDifference(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			env := NewEnvironment()
 			e := New(env)
+			e.now = func() time.Time { return differenceClock }
 
 			l := lexer.New(tt.input)
 			tokens := l.AllTokens()
@@ -206,28 +211,28 @@ func TestTimeDifferenceWithUnitConversion(t *testing.T) {
 			name:       "time difference in hours (explicit)",
 			input:      "time difference London Kabul in hours",
 			wantType:   ValueUnit,
-			wantNumber: 4,
+			wantNumber: 4.5, // Kabul is UTC+4:30
 			wantUnit:   "hours",
 		},
 		{
 			name:       "time difference in days",
 			input:      "time difference London Kabul in days",
 			wantType:   ValueUnit,
-			wantNumber: 0.16666666666666666, // 4/24
+			wantNumber: 0.1875, // 4.5/24
 			wantUnit:   "days",
 		},
 		{
 			name:       "time difference in minutes",
 			input:      "time difference London Kabul in minutes",
 			wantType:   ValueUnit,
-			wantNumber: 240, // 4*60
+			wantNumber: 270, // 4.5*60
 			wantUnit:   "minutes",
 		},
 		{
 			name:       "time difference in seconds",
 			input:      "time difference London Kabul in seconds",
 			wantType:   ValueUnit,
-			wantNumber: 14400, // 4*3600
+			wantNumber: 16200, // 4.5*3600
 			wantUnit:   "seconds",
 		},
 		{
@@ -241,7 +246,7 @@ func TestTimeDifferenceWithUnitConversion(t *testing.T) {
 			name:       "time difference Sydney Tokyo in minutes",
 			input:      "time difference Sydney Tokyo in minutes",
 			wantType:   ValueUnit,
-			wantNumber: -60, // -1*60
+			wantNumber: -120, // Sydney is UTC+11 on DST, Tokyo is UTC+9
 			wantUnit:   "minutes",
 		},
 		{
@@ -257,6 +262,7 @@ func TestTimeDifferenceWithUnitConversion(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			env := NewEnvironment()
 			e := New(env)
+			e.now = func() time.Time { return differenceClock }
 
 			l := lexer.New(tt.input)
 			tokens := l.AllTokens()

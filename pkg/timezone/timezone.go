@@ -2,6 +2,7 @@ package timezone
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"time"
 )
@@ -10,7 +11,9 @@ import (
 type Location struct {
 	Name     string
 	IanaName string
-	Offset   int // offset in hours from UTC
+	// Offset is the standard offset from UTC in hours. It's fractional for
+	// zones such as India (5.5) and Nepal (5.75).
+	Offset float64
 }
 
 // System manages timezone operations.
@@ -40,7 +43,7 @@ func (l *Location) Validate() error {
 		return fmt.Errorf("invalid IANA timezone %q: %w", l.IanaName, err)
 	}
 	if l.Offset < -12 || l.Offset > 14 {
-		return fmt.Errorf("invalid offset %d: must be between -12 and 14 hours from UTC", l.Offset)
+		return fmt.Errorf("invalid offset %g: must be between -12 and 14 hours from UTC", l.Offset)
 	}
 	return nil
 }
@@ -65,8 +68,8 @@ func (s *System) initLocations() {
 		// ===== COUNTRIES (UN members + extras) =====
 		
 		// Afghanistan
-		{"Afghanistan", "Asia/Kabul", 4},
-		{"Kabul", "Asia/Kabul", 4},
+		{"Afghanistan", "Asia/Kabul", 4.5},
+		{"Kabul", "Asia/Kabul", 4.5},
 		
 		// Albania
 		{"Albania", "Europe/Tirane", 1},
@@ -106,9 +109,9 @@ func (s *System) initLocations() {
 		{"Melbourne", "Australia/Melbourne", 10},
 		{"Brisbane", "Australia/Brisbane", 10},
 		{"Perth", "Australia/Perth", 8},
-		{"Adelaide", "Australia/Adelaide", 9},
+		{"Adelaide", "Australia/Adelaide", 9.5},
 		{"Hobart", "Australia/Hobart", 10},
-		{"Darwin", "Australia/Darwin", 9},
+		{"Darwin", "Australia/Darwin", 9.5},
 		
 		// Austria
 		{"Austria", "Europe/Vienna", 1},
@@ -229,7 +232,7 @@ func (s *System) initLocations() {
 		{"Winnipeg", "America/Winnipeg", -6},
 		{"Quebec City", "America/Toronto", -5},
 		{"Halifax", "America/Halifax", -4},
-		{"St John's", "America/St_Johns", -3},
+		{"St John's", "America/St_Johns", -3.5},
 		
 		// Central African Republic
 		{"Central African Republic", "Africa/Bangui", 1},
@@ -455,16 +458,16 @@ func (s *System) initLocations() {
 		{"Reykjavik", "Atlantic/Reykjavik", 0},
 		
 		// India
-		{"India", "Asia/Kolkata", 5},
-		{"New Delhi", "Asia/Kolkata", 5},
-		{"Delhi", "Asia/Kolkata", 5},
-		{"Mumbai", "Asia/Kolkata", 5},
-		{"Bangalore", "Asia/Kolkata", 5},
-		{"Hyderabad", "Asia/Kolkata", 5},
-		{"Chennai", "Asia/Kolkata", 5},
-		{"Kolkata", "Asia/Kolkata", 5},
-		{"Pune", "Asia/Kolkata", 5},
-		{"Ahmedabad", "Asia/Kolkata", 5},
+		{"India", "Asia/Kolkata", 5.5},
+		{"New Delhi", "Asia/Kolkata", 5.5},
+		{"Delhi", "Asia/Kolkata", 5.5},
+		{"Mumbai", "Asia/Kolkata", 5.5},
+		{"Bangalore", "Asia/Kolkata", 5.5},
+		{"Hyderabad", "Asia/Kolkata", 5.5},
+		{"Chennai", "Asia/Kolkata", 5.5},
+		{"Kolkata", "Asia/Kolkata", 5.5},
+		{"Pune", "Asia/Kolkata", 5.5},
+		{"Ahmedabad", "Asia/Kolkata", 5.5},
 		
 		// Indonesia
 		{"Indonesia", "Asia/Jakarta", 7},
@@ -476,10 +479,10 @@ func (s *System) initLocations() {
 		{"Denpasar", "Asia/Makassar", 8},
 		
 		// Iran
-		{"Iran", "Asia/Tehran", 3},
-		{"Tehran", "Asia/Tehran", 3},
-		{"Mashhad", "Asia/Tehran", 3},
-		{"Isfahan", "Asia/Tehran", 3},
+		{"Iran", "Asia/Tehran", 3.5},
+		{"Tehran", "Asia/Tehran", 3.5},
+		{"Mashhad", "Asia/Tehran", 3.5},
+		{"Isfahan", "Asia/Tehran", 3.5},
 		
 		// Iraq
 		{"Iraq", "Asia/Baghdad", 3},
@@ -521,14 +524,14 @@ func (s *System) initLocations() {
 		{"Kyoto", "Asia/Tokyo", 9},
 		
 		// Jordan
-		{"Jordan", "Asia/Amman", 2},
-		{"Amman", "Asia/Amman", 2},
+		{"Jordan", "Asia/Amman", 3},
+		{"Amman", "Asia/Amman", 3},
 		
 		// Kazakhstan
-		{"Kazakhstan", "Asia/Almaty", 6},
-		{"Nur-Sultan", "Asia/Almaty", 6},
-		{"Astana", "Asia/Almaty", 6},
-		{"Almaty", "Asia/Almaty", 6},
+		{"Kazakhstan", "Asia/Almaty", 5},
+		{"Nur-Sultan", "Asia/Almaty", 5},
+		{"Astana", "Asia/Almaty", 5},
+		{"Almaty", "Asia/Almaty", 5},
 		
 		// Kenya
 		{"Kenya", "Africa/Nairobi", 3},
@@ -663,20 +666,20 @@ func (s *System) initLocations() {
 		{"Podgorica", "Europe/Podgorica", 1},
 		
 		// Morocco
-		{"Morocco", "Africa/Casablanca", 0},
-		{"Rabat", "Africa/Casablanca", 0},
-		{"Casablanca", "Africa/Casablanca", 0},
-		{"Marrakesh", "Africa/Casablanca", 0},
+		{"Morocco", "Africa/Casablanca", 1},
+		{"Rabat", "Africa/Casablanca", 1},
+		{"Casablanca", "Africa/Casablanca", 1},
+		{"Marrakesh", "Africa/Casablanca", 1},
 		
 		// Mozambique
 		{"Mozambique", "Africa/Maputo", 2},
 		{"Maputo", "Africa/Maputo", 2},
 		
 		// Myanmar
-		{"Myanmar", "Asia/Yangon", 6},
-		{"Naypyidaw", "Asia/Yangon", 6},
-		{"Yangon", "Asia/Yangon", 6},
-		{"Rangoon", "Asia/Yangon", 6},
+		{"Myanmar", "Asia/Yangon", 6.5},
+		{"Naypyidaw", "Asia/Yangon", 6.5},
+		{"Yangon", "Asia/Yangon", 6.5},
+		{"Rangoon", "Asia/Yangon", 6.5},
 		
 		// Namibia
 		{"Namibia", "Africa/Windhoek", 2},
@@ -687,8 +690,8 @@ func (s *System) initLocations() {
 		{"Yaren", "Pacific/Nauru", 12},
 		
 		// Nepal
-		{"Nepal", "Asia/Kathmandu", 5},
-		{"Kathmandu", "Asia/Kathmandu", 5},
+		{"Nepal", "Asia/Kathmandu", 5.75},
+		{"Kathmandu", "Asia/Kathmandu", 5.75},
 		
 		// Netherlands
 		{"Netherlands", "Europe/Amsterdam", 1},
@@ -749,8 +752,8 @@ func (s *System) initLocations() {
 		{"Port Moresby", "Pacific/Port_Moresby", 10},
 		
 		// Paraguay
-		{"Paraguay", "America/Asuncion", -4},
-		{"Asuncion", "America/Asuncion", -4},
+		{"Paraguay", "America/Asuncion", -3},
+		{"Asuncion", "America/Asuncion", -3},
 		
 		// Peru
 		{"Peru", "America/Lima", -5},
@@ -881,8 +884,8 @@ func (s *System) initLocations() {
 		{"Seville", "Europe/Madrid", 1},
 		
 		// Sri Lanka
-		{"Sri Lanka", "Asia/Colombo", 5},
-		{"Colombo", "Asia/Colombo", 5},
+		{"Sri Lanka", "Asia/Colombo", 5.5},
+		{"Colombo", "Asia/Colombo", 5.5},
 		
 		// Sudan
 		{"Sudan", "Africa/Khartoum", 2},
@@ -905,9 +908,9 @@ func (s *System) initLocations() {
 		{"Geneva", "Europe/Zurich", 1},
 		
 		// Syria
-		{"Syria", "Asia/Damascus", 2},
-		{"Damascus", "Asia/Damascus", 2},
-		{"Aleppo", "Asia/Damascus", 2},
+		{"Syria", "Asia/Damascus", 3},
+		{"Damascus", "Asia/Damascus", 3},
+		{"Aleppo", "Asia/Damascus", 3},
 		
 		// Taiwan
 		{"Taiwan", "Asia/Taipei", 8},
@@ -1060,7 +1063,7 @@ func (s *System) initLocations() {
 		{"Ramallah", "Asia/Hebron", 2},
 		
 		// Western Sahara
-		{"Western Sahara", "Africa/El_Aaiun", 0},
+		{"Western Sahara", "Africa/El_Aaiun", 1},
 		
 		// Kosovo
 		{"Kosovo", "Europe/Belgrade", 1},
@@ -1125,15 +1128,15 @@ func (s *System) initAbbreviations() {
 		{"HKT", "Asia/Hong_Kong", 8},         // Hong Kong Time
 		{"SGT", "Asia/Singapore", 8},         // Singapore Time
 		{"PKT", "Asia/Karachi", 5},           // Pakistan Standard Time
-		{"IRST", "Asia/Tehran", 3},           // Iran Standard Time
-		{"IRDT", "Asia/Tehran", 4},           // Iran Daylight Time
+		{"IRST", "Asia/Tehran", 3.5},           // Iran Standard Time
+		{"IRDT", "Asia/Tehran", 4.5},           // Iran Daylight Time
 		{"GST", "Asia/Dubai", 4},             // Gulf Standard Time
 		
 		// Australian Time Zones
 		{"AEST", "Australia/Sydney", 10},     // Australian Eastern Standard Time
 		{"AEDT", "Australia/Sydney", 11},     // Australian Eastern Daylight Time
-		{"ACST", "Australia/Adelaide", 9},    // Australian Central Standard Time
-		{"ACDT", "Australia/Adelaide", 10},   // Australian Central Daylight Time
+		{"ACST", "Australia/Adelaide", 9.5},    // Australian Central Standard Time
+		{"ACDT", "Australia/Adelaide", 10.5},   // Australian Central Daylight Time
 		{"AWST", "Australia/Perth", 8},       // Australian Western Standard Time
 		{"AWDT", "Australia/Perth", 9},       // Australian Western Daylight Time
 		
@@ -1145,8 +1148,8 @@ func (s *System) initAbbreviations() {
 		{"ART", "America/Argentina/Buenos_Aires", -3}, // Argentina Time
 		{"CLT", "America/Santiago", -4},      // Chile Standard Time
 		{"CLST", "America/Santiago", -3},     // Chile Summer Time
-		{"NST", "America/St_Johns", -3},      // Newfoundland Standard Time
-		{"NDT", "America/St_Johns", -2},      // Newfoundland Daylight Time
+		{"NST", "America/St_Johns", -3.5},      // Newfoundland Standard Time
+		{"NDT", "America/St_Johns", -2.5},      // Newfoundland Daylight Time
 		{"ADT", "America/Halifax", -3},       // Atlantic Daylight Time
 		{"CAT", "Africa/Johannesburg", 2},    // Central Africa Time
 		{"EAT", "Africa/Nairobi", 3},         // East Africa Time
@@ -1177,7 +1180,7 @@ func (s *System) Zone(name string) (*time.Location, error) {
 		return nil, err
 	}
 	if s.abbreviations[strings.ToLower(loc.Name)] {
-		return time.FixedZone(loc.Name, loc.Offset*int(time.Hour/time.Second)), nil
+		return time.FixedZone(loc.Name, int(math.Round(loc.Offset*3600))), nil
 	}
 	zone, err := time.LoadLocation(loc.IanaName)
 	if err != nil {
@@ -1195,8 +1198,25 @@ func (s *System) GetLocation(name string) (*Location, error) {
 	return loc, nil
 }
 
-// GetOffset returns the time difference between two locations in hours.
-func (s *System) GetOffset(from, to string) (int, error) {
+// Difference returns how many hours to is ahead of from at instant at. It
+// uses each zone's real offset at that instant, so DST applies.
+func (s *System) Difference(from, to string, at time.Time) (float64, error) {
+	fromZone, err := s.Zone(from)
+	if err != nil {
+		return 0, err
+	}
+	toZone, err := s.Zone(to)
+	if err != nil {
+		return 0, err
+	}
+	_, fromOffset := at.In(fromZone).Zone()
+	_, toOffset := at.In(toZone).Zone()
+	return float64(toOffset-fromOffset) / 3600, nil
+}
+
+// GetOffset returns the difference between the standard offsets of two
+// locations in hours. It ignores DST; use Difference for a specific instant.
+func (s *System) GetOffset(from, to string) (float64, error) {
 	fromLoc, err := s.GetLocation(from)
 	if err != nil {
 		return 0, err
@@ -1217,7 +1237,7 @@ func (s *System) ConvertTime(t time.Time, from, to string) (time.Time, error) {
 		return time.Time{}, err
 	}
 	
-	return t.Add(time.Duration(offset) * time.Hour), nil
+	return t.Add(time.Duration(offset * float64(time.Hour))), nil
 }
 
 // ListLocations returns all available timezone locations.
