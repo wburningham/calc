@@ -12,6 +12,8 @@ func TestParseTimezoneConversion(t *testing.T) {
 		input       string
 		expectError bool
 		expectType  string // "TimeConversionExpr" or other
+		wantFrom    string // checked when set
+		wantTo      string // checked when set
 	}{
 		// Valid timezone conversion patterns
 		{
@@ -37,6 +39,31 @@ func TestParseTimezoneConversion(t *testing.T) {
 			input:       "10:59 EST in UTC",
 			expectError: false,
 			expectType:  "TimeConversionExpr",
+		},
+		// City names work as the source, not just abbreviations
+		{
+			name:        "3pm Seattle in Krakow",
+			input:       "3pm Seattle in Krakow",
+			expectError: false,
+			expectType:  "TimeConversionExpr",
+			wantFrom:    "Seattle",
+			wantTo:      "Krakow",
+		},
+		{
+			name:        "9 am New York in London",
+			input:       "9 am New York in London",
+			expectError: false,
+			expectType:  "TimeConversionExpr",
+			wantFrom:    "New York",
+			wantTo:      "London",
+		},
+		{
+			name:        "10:00 Los Angeles in Hong Kong",
+			input:       "10:00 Los Angeles in Hong Kong",
+			expectError: false,
+			expectType:  "TimeConversionExpr",
+			wantFrom:    "Los Angeles",
+			wantTo:      "Hong Kong",
 		},
 
 		// Non-matching patterns (should not be parsed as timezone conversion)
@@ -110,6 +137,12 @@ func TestParseTimezoneConversion(t *testing.T) {
 				}
 				if timeConv.To == "" {
 					t.Error("TimeConversionExpr.To should not be empty")
+				}
+				if tt.wantFrom != "" && timeConv.From != tt.wantFrom {
+					t.Errorf("From = %q, want %q", timeConv.From, tt.wantFrom)
+				}
+				if tt.wantTo != "" && timeConv.To != tt.wantTo {
+					t.Errorf("To = %q, want %q", timeConv.To, tt.wantTo)
 				}
 			}
 		})

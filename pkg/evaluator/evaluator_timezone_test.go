@@ -405,6 +405,11 @@ func TestTimezoneErrorCases(t *testing.T) {
 			input:     "time difference London Atlantis",
 			wantError: "unknown timezone",
 		},
+		{
+			name:      "time conversion with unknown source",
+			input:     "3pm Atlantis in London",
+			wantError: "unknown timezone: Atlantis",
+		},
 	}
 
 	for _, tt := range tests {

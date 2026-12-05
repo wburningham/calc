@@ -91,31 +91,41 @@ func (p *Parser) isCurrencyCode(unit string) bool {
 	}
 }
 
-// isTimezone checks if a string is a known timezone by attempting to look it up.
-// This avoids duplicating the timezone list between parser and timezone system.
-func (p *Parser) isTimezone(tz string) bool {
-	// We can't directly access the timezone system during parsing,
-	// so we maintain a minimal list of common abbreviations.
-	// The actual validation happens during evaluation.
-	lower := strings.ToLower(tz)
-	// Common timezone abbreviations (must match initAbbreviations in timezone.System)
-	abbreviations := []string{
-		"utc", "gmt", "z",
-		"est", "edt", "cst", "cdt", "mst", "mdt", "pst", "pdt",
-		"akst", "akdt", "hst", "hast", "hadt",
-		"wet", "west", "cet", "cest", "eet", "eest", "bst",
-		"jst", "kst", "hkt", "sgt", "pkt", "irst", "irdt", "gst",
-		"aest", "aedt", "acst", "acdt", "awst", "awdt",
-		"nzst", "nzdt", "brt", "brst", "art", "clt", "clst",
-		"nst", "ndt", "adt", "cat", "eat", "wat", "sast", "msk",
-		"wib", "wita", "wit", "ict", "pht", "sst",
-	}
-	for _, abbr := range abbreviations {
-		if lower == abbr {
-			return true
+// multiWordLocations lists the multi-word names parseLocationName matches.
+var multiWordLocations = [][]string{
+	{"New", "York"},
+	{"Los", "Angeles"},
+	{"Hong", "Kong"},
+}
+
+// locationNameLen reports how many tokens a location name starting at
+// peek(offset) uses, or 0 if none starts there. It doesn't check that the
+// name is a known zone; the evaluator does that.
+func (p *Parser) locationNameLen(offset int) int {
+	for _, words := range multiWordLocations {
+		matches := true
+		for i, word := range words {
+			tok := p.peek(offset + i)
+			if tok.Type != lexer.TokenIdent || !strings.EqualFold(tok.Literal, word) {
+				matches = false
+				break
+			}
+		}
+		if matches {
+			return len(words)
 		}
 	}
-	return false
+	if p.peek(offset).Type == lexer.TokenIdent {
+		return 1
+	}
+	return 0
+}
+
+// isZoneThenIn reports whether a location name followed by "in" starts at
+// peek(offset), as in "3pm Seattle in Krakow".
+func (p *Parser) isZoneThenIn(offset int) bool {
+	n := p.locationNameLen(offset)
+	return n > 0 && p.peek(offset+n).Type == lexer.TokenIn
 }
 
 // parseBusinessDayUnit checks if the current unit is "business" followed by a time unit,
@@ -604,42 +614,13 @@ func (p *Parser) tryParseTimezoneQuery() (Expr, bool) {
 
 // parseLocationName parses a location name (can be multi-word like "New York")
 func (p *Parser) parseLocationName() string {
-	var parts []string
-
-	// Known multi-word cities
-	multiWordCities := []string{"New York", "Los Angeles", "Hong Kong"}
-
-	// Try to match multi-word cities first
-	for _, city := range multiWordCities {
-		cityParts := strings.Split(city, " ")
-		matches := true
-
-		for i, part := range cityParts {
-			if p.peek(i).Type != lexer.TokenIdent ||
-				!strings.EqualFold(p.peek(i).Literal, part) {
-				matches = false
-				break
-			}
-		}
-
-		if matches {
-			// Consume all parts of the city name
-			for range cityParts {
-				parts = append(parts, p.current().Literal)
-				p.advance()
-			}
-			return strings.Join(parts, " ")
-		}
-	}
-
-	// Single-word city - just take one identifier
-	if p.current().Type == lexer.TokenIdent {
-		city := p.current().Literal
+	n := p.locationNameLen(0)
+	parts := make([]string, 0, n)
+	for range n {
+		parts = append(parts, p.current().Literal)
 		p.advance()
-		return city
 	}
-
-	return ""
+	return strings.Join(parts, " ")
 }
 
 func (p *Parser) parseConversion() (Expr, error) {
@@ -975,7 +956,7 @@ func (p *Parser) parsePostfix() (Expr, error) {
 		}
 	}
 
-	// Check for timezone patterns: "9 am EST in UTC" or "10:00 PST in EST"
+	// Check for timezone patterns: "9 am EST in UTC" or "3pm Seattle in Krakow"
 	// First check if we have something that looks like a time with am/pm followed by timezone
 	if numExpr, ok := expr.(*NumberExpr); ok {
 		// Check for "am" or "pm" followed by timezone - use lookahead to avoid consuming tokens
@@ -983,12 +964,10 @@ func (p *Parser) parsePostfix() (Expr, error) {
 			ampm := strings.ToLower(p.current().Literal)
 			if ampm == "am" || ampm == "pm" {
 				// Lookahead to check if this matches the full pattern before consuming tokens
-				if p.peek(1).Type == lexer.TokenIdent && p.isTimezone(p.peek(1).Literal) &&
-					p.peek(2).Type == lexer.TokenIn {
+				if p.isZoneThenIn(1) {
 					// Pattern matches, now consume tokens
 					p.advance() // consume am/pm
-					fromTz := p.current().Literal
-					p.advance() // consume timezone
+					fromTz := p.parseLocationName()
 					p.advance() // consume "in"
 					toTz := p.parseLocationName()
 
@@ -1014,15 +993,13 @@ func (p *Parser) parsePostfix() (Expr, error) {
 		}
 	}
 
-	// Check for timezone after time value: "10:00 EST in UTC"
+	// Check for timezone after time value: "10:00 EST in UTC" or "10:00 New York in London"
 	if unitExpr, ok := expr.(*UnitExpr); ok {
 		if unitExpr.Unit == "time" {
-			// Check for timezone identifier using lookahead
-			if p.current().Type == lexer.TokenIdent && p.isTimezone(p.current().Literal) &&
-				p.peek(1).Type == lexer.TokenIn {
+			// Check for a location name using lookahead
+			if p.isZoneThenIn(0) {
 				// Pattern matches, consume tokens
-				fromTz := p.current().Literal
-				p.advance() // consume timezone
+				fromTz := p.parseLocationName()
 				p.advance() // consume "in"
 				toTz := p.parseLocationName()
 

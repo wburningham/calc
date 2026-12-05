@@ -31,6 +31,10 @@ func TestTimezoneConversionZoneAndDate(t *testing.T) {
 		{"time in Los Angeles", summer, "1 Jul 2026 10:00 PDT"},
 		{"time in New York", winter, "5 Dec 2026 01:38 EST"},
 		{"time in London plus 5 hours in New York", winter, "5 Dec 2026 06:38 EST"},
+		// City names work as the source zone.
+		{"3pm seattle in krakow", winter, "5 Dec 2026 00:00 CET"},
+		{"3pm seattle in krakow", summer, "2 Jul 2026 00:00 CEST"},
+		{"9:30 New York in Los Angeles", winter, "5 Dec 2026 06:30 PST"},
 	}
 
 	for _, tt := range tests {
