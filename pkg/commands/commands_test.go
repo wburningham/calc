@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/andrewneudegg/calc/pkg/settings"
+	"github.com/wburningham/calc/pkg/settings"
 )
 
 func TestSaveWritesSettingsAndMessage(t *testing.T) {
@@ -63,6 +63,7 @@ func TestOpenMessageAndUsage(t *testing.T) {
 		t.Fatalf("unexpected open usage: %q", msg)
 	}
 }
+
 func TestExecuteHelp(t *testing.T) {
 	s := settings.Default()
 	h := New(s)

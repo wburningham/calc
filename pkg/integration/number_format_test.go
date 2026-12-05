@@ -3,11 +3,11 @@ package integration
 import (
 	"testing"
 
-	"github.com/andrewneudegg/calc/pkg/evaluator"
-	"github.com/andrewneudegg/calc/pkg/formatter"
-	"github.com/andrewneudegg/calc/pkg/lexer"
-	"github.com/andrewneudegg/calc/pkg/parser"
-	"github.com/andrewneudegg/calc/pkg/settings"
+	"github.com/wburningham/calc/pkg/evaluator"
+	"github.com/wburningham/calc/pkg/formatter"
+	"github.com/wburningham/calc/pkg/lexer"
+	"github.com/wburningham/calc/pkg/parser"
+	"github.com/wburningham/calc/pkg/settings"
 )
 
 func TestNumberFormatting(t *testing.T) {
@@ -42,7 +42,7 @@ func TestNumberFormatting(t *testing.T) {
 			expected: "12,345,678.90",
 			locale:   "en_US",
 		},
-		
+
 		// European format input (period as thousand separator, comma as decimal)
 		// Output is always in US format for now
 		{
@@ -57,7 +57,7 @@ func TestNumberFormatting(t *testing.T) {
 			expected: "12,345,678.90",
 			locale:   "de_DE",
 		},
-		
+
 		// Currency with formatted numbers
 		{
 			name:     "USD with thousands",
@@ -77,7 +77,7 @@ func TestNumberFormatting(t *testing.T) {
 			expected: "€65,342.10",
 			locale:   "de_DE",
 		},
-		
+
 		// Arithmetic with formatted numbers
 		{
 			name:     "Addition with formatted numbers",
@@ -112,7 +112,7 @@ func TestNumberFormatting(t *testing.T) {
 			tokens := l.AllTokens()
 			// Use specified locale for parsing
 			p := parser.NewWithLocale(tokens, tt.locale)
-			
+
 			expr, err := p.Parse()
 			if err != nil {
 				t.Fatalf("Parse error: %v", err)
@@ -169,7 +169,7 @@ func TestFuzzyPhrasesWithFormattedNumbers(t *testing.T) {
 			l := lexer.New(tt.input)
 			tokens := l.AllTokens()
 			p := parser.New(tokens)
-			
+
 			expr, err := p.Parse()
 			if err != nil {
 				t.Fatalf("Parse error: %v", err)
@@ -216,7 +216,7 @@ func TestUnitConversionsWithFormattedNumbers(t *testing.T) {
 			l := lexer.New(tt.input)
 			tokens := l.AllTokens()
 			p := parser.New(tokens)
-			
+
 			expr, err := p.Parse()
 			if err != nil {
 				t.Fatalf("Parse error: %v", err)
@@ -279,7 +279,7 @@ func TestVariablesWithFormattedNumbers(t *testing.T) {
 				l := lexer.New(input)
 				tokens := l.AllTokens()
 				p := parser.New(tokens)
-				
+
 				expr, err := p.Parse()
 				if err != nil {
 					t.Fatalf("Parse error for %q: %v", input, err)
@@ -296,7 +296,7 @@ func TestVariablesWithFormattedNumbers(t *testing.T) {
 				l := lexer.New(check.input)
 				tokens := l.AllTokens()
 				p := parser.New(tokens)
-				
+
 				expr, err := p.Parse()
 				if err != nil {
 					t.Fatalf("Parse error for %q: %v", check.input, err)

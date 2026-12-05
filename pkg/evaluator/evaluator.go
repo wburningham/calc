@@ -6,12 +6,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/andrewneudegg/calc/pkg/businessdays"
-	"github.com/andrewneudegg/calc/pkg/constants"
-	"github.com/andrewneudegg/calc/pkg/currency"
-	"github.com/andrewneudegg/calc/pkg/parser"
-	"github.com/andrewneudegg/calc/pkg/timezone"
-	"github.com/andrewneudegg/calc/pkg/units"
+	"github.com/wburningham/calc/pkg/businessdays"
+	"github.com/wburningham/calc/pkg/constants"
+	"github.com/wburningham/calc/pkg/currency"
+	"github.com/wburningham/calc/pkg/parser"
+	"github.com/wburningham/calc/pkg/timezone"
+	"github.com/wburningham/calc/pkg/units"
 )
 
 // Environment stores variables and state.
@@ -21,9 +21,9 @@ type Environment struct {
 	currency            *currency.System
 	timezone            *timezone.System
 	constants           *constants.System
-	locale              string // Current locale for business days and number formatting
-	historyFunc         func(offset int) (Value, error)   // Function to get previous results by relative offset
-	absoluteHistoryFunc func(lineID int) (Value, error)   // Function to get result by absolute line ID
+	locale              string                          // Current locale for business days and number formatting
+	historyFunc         func(offset int) (Value, error) // Function to get previous results by relative offset
+	absoluteHistoryFunc func(lineID int) (Value, error) // Function to get result by absolute line ID
 }
 
 // NewEnvironment creates a new evaluation environment.
@@ -375,7 +375,7 @@ func (e *Evaluator) evalConversion(node *parser.ConversionExpr) Value {
 			businessDays := businessdays.CountBusinessDays(*val.StartDate, *val.EndDate, schedule)
 			return NewUnit(float64(businessDays), node.ToUnit)
 		}
-		
+
 		// Special case: currency/time rates (e.g., $/day) to other currency/time (e.g., gbp/month)
 		if units.IsCompoundUnit(val.Unit) || units.IsCompoundUnit(node.ToUnit) {
 			fromParts := strings.Split(val.Unit, "/")
@@ -846,12 +846,12 @@ func (e *Evaluator) evalUnitBinary(left Value, op string, right Value) Value {
 			// Both are units - multiply and simplify
 			resultNum := left.Number * right.Number
 			simplifiedUnit := e.simplifyUnits(left.Unit, right.Unit, "*")
-			
+
 			// If simplification resulted in a dimensionless unit, return a plain number
 			if simplifiedUnit == "1" || simplifiedUnit == "" {
 				return NewNumber(resultNum)
 			}
-			
+
 			return NewUnit(resultNum, simplifiedUnit)
 		}
 		return NewUnit(left.Number*right.Number, left.Unit)
@@ -865,10 +865,10 @@ func (e *Evaluator) evalUnitBinary(left Value, op string, right Value) Value {
 			if left.Type != ValueUnit {
 				return NewUnit(left.Number/right.Number, "1/"+right.Unit)
 			}
-			
+
 			// Both are units - divide and simplify
 			resultNum := left.Number / right.Number
-			
+
 			// For division, try to convert if units are compatible first
 			if left.Unit != right.Unit {
 				converted, err := e.env.units.Convert(right.Number, right.Unit, left.Unit)
@@ -877,20 +877,20 @@ func (e *Evaluator) evalUnitBinary(left Value, op string, right Value) Value {
 					return NewNumber(left.Number / converted)
 				}
 			}
-			
+
 			// If units are the same, return dimensionless number
 			if left.Unit == right.Unit {
 				return NewNumber(resultNum)
 			}
-			
+
 			// Units are incompatible - create and simplify compound unit
 			simplifiedUnit := e.simplifyUnits(left.Unit, right.Unit, "/")
-			
+
 			// If simplification resulted in a dimensionless unit, return a plain number
 			if simplifiedUnit == "1" || simplifiedUnit == "" {
 				return NewNumber(resultNum)
 			}
-			
+
 			return NewUnit(resultNum, simplifiedUnit)
 		}
 		return NewUnit(left.Number/right.Number, left.Unit)
@@ -923,14 +923,14 @@ func (e *Evaluator) simplifyMultiplication(leftUnit, rightUnit string) string {
 	// Parse left and right units to extract numerator and denominator
 	leftParts := e.parseCompoundUnit(leftUnit)
 	rightParts := e.parseCompoundUnit(rightUnit)
-	
+
 	// Combine numerators and denominators
 	numerators := append(leftParts.numerators, rightParts.numerators...)
 	denominators := append(leftParts.denominators, rightParts.denominators...)
-	
+
 	// Cancel matching units
 	numerators, denominators = e.cancelUnits(numerators, denominators)
-	
+
 	// Build result string
 	return e.buildUnitString(numerators, denominators)
 }
@@ -944,16 +944,16 @@ func (e *Evaluator) simplifyDivision(leftUnit, rightUnit string) string {
 	// Parse left and right units to extract numerator and denominator
 	leftParts := e.parseCompoundUnit(leftUnit)
 	rightParts := e.parseCompoundUnit(rightUnit)
-	
+
 	// For division: left/right means left numerators over (left denominators + right numerators)
 	// and left denominators become (left denominators + right numerators)
 	// But we need to think of it as: (leftNum/leftDen) / (rightNum/rightDen) = (leftNum * rightDen) / (leftDen * rightNum)
 	numerators := append(leftParts.numerators, rightParts.denominators...)
 	denominators := append(leftParts.denominators, rightParts.numerators...)
-	
+
 	// Cancel matching units
 	numerators, denominators = e.cancelUnits(numerators, denominators)
-	
+
 	// Build result string
 	return e.buildUnitString(numerators, denominators)
 }
@@ -976,11 +976,11 @@ func (e *Evaluator) parseCompoundUnit(unit string) unitParts {
 		numerators:   []string{},
 		denominators: []string{},
 	}
-	
+
 	if unit == "" || unit == "1" {
 		return parts
 	}
-	
+
 	// First, split by · (middle dot) or * to handle products
 	// Support both characters for better usability
 	products := []string{}
@@ -991,7 +991,7 @@ func (e *Evaluator) parseCompoundUnit(unit string) unitParts {
 	} else {
 		products = []string{unit}
 	}
-	
+
 	for _, product := range products {
 		// Each product might be a simple unit or a ratio (num/den)
 		if strings.Contains(product, "/") {
@@ -1015,7 +1015,7 @@ func (e *Evaluator) parseCompoundUnit(unit string) unitParts {
 			}
 		}
 	}
-	
+
 	return parts
 }
 
@@ -1027,7 +1027,7 @@ func (e *Evaluator) cancelUnits(numerators, denominators []string) ([]string, []
 	copy(nums, numerators)
 	dens := make([]string, len(denominators))
 	copy(dens, denominators)
-	
+
 	// Try to cancel each numerator with each denominator
 	for i := 0; i < len(nums); i++ {
 		if nums[i] == "" {
@@ -1046,7 +1046,7 @@ func (e *Evaluator) cancelUnits(numerators, denominators []string) ([]string, []
 			}
 		}
 	}
-	
+
 	// Filter out empty strings
 	resultNums := []string{}
 	for _, n := range nums {
@@ -1054,14 +1054,14 @@ func (e *Evaluator) cancelUnits(numerators, denominators []string) ([]string, []
 			resultNums = append(resultNums, n)
 		}
 	}
-	
+
 	resultDens := []string{}
 	for _, d := range dens {
 		if d != "" {
 			resultDens = append(resultDens, d)
 		}
 	}
-	
+
 	return resultNums, resultDens
 }
 
@@ -1075,17 +1075,17 @@ func (e *Evaluator) unitsMatch(unit1, unit2 string) bool {
 	if unit1 == unit2 {
 		return true
 	}
-	
+
 	// Normalize and compare
 	u1 := strings.ToLower(strings.TrimSpace(unit1))
 	u2 := strings.ToLower(strings.TrimSpace(unit2))
-	
+
 	// Check if they're the same unit in the units system
 	// Try to get the dimension for each unit
 	if e.env.units.IsUnit(u1) && e.env.units.IsUnit(u2) {
 		dim1, err1 := e.env.units.GetDimension(u1)
 		dim2, err2 := e.env.units.GetDimension(u2)
-		
+
 		// If both are recognized units with the same dimension
 		if err1 == nil && err2 == nil && dim1 == dim2 {
 			// Check if they convert 1:1 (i.e., they're the same unit with different names)
@@ -1096,7 +1096,7 @@ func (e *Evaluator) unitsMatch(unit1, unit2 string) bool {
 			}
 		}
 	}
-	
+
 	return false
 }
 
@@ -1105,18 +1105,18 @@ func (e *Evaluator) buildUnitString(numerators, denominators []string) string {
 	if len(numerators) == 0 && len(denominators) == 0 {
 		return "1" // Dimensionless
 	}
-	
+
 	numStr := ""
 	if len(numerators) == 0 {
 		numStr = "1"
 	} else {
 		numStr = strings.Join(numerators, "·")
 	}
-	
+
 	if len(denominators) == 0 {
 		return numStr
 	}
-	
+
 	denStr := strings.Join(denominators, "·")
 	return numStr + "/" + denStr
 }
@@ -1361,24 +1361,24 @@ func (e *Evaluator) evalPrev(node *parser.PrevExpr) Value {
 		if e.env.absoluteHistoryFunc == nil {
 			return NewError("prev is only available in REPL mode")
 		}
-		
+
 		val, err := e.env.absoluteHistoryFunc(node.Offset)
 		if err != nil {
 			return NewError(err.Error())
 		}
-		
+
 		return val
 	} else {
 		// Relative offset: prev, prev~N
 		if e.env.historyFunc == nil {
 			return NewError("prev is only available in REPL mode")
 		}
-		
+
 		val, err := e.env.historyFunc(node.Offset)
 		if err != nil {
 			return NewError(err.Error())
 		}
-		
+
 		return val
 	}
 }

@@ -5,9 +5,9 @@ import (
 	"math"
 	"testing"
 
-	"github.com/andrewneudegg/calc/pkg/evaluator"
-	"github.com/andrewneudegg/calc/pkg/lexer"
-	"github.com/andrewneudegg/calc/pkg/parser"
+	"github.com/wburningham/calc/pkg/evaluator"
+	"github.com/wburningham/calc/pkg/lexer"
+	"github.com/wburningham/calc/pkg/parser"
 )
 
 // TestNumberSlashUnit tests parsing of expressions like "730/month"
@@ -547,9 +547,9 @@ func TestMultipleSlashBehavior(t *testing.T) {
 // TestUnitCancellationVariations tests all variations of time units
 func TestUnitCancellationVariations(t *testing.T) {
 	tests := []struct {
-		description string
-		rateUnit    string // denominator in rate (e.g., "hr" in "$/hr")
-		timeUnit    string // unit for time value (e.g., "hours")
+		description  string
+		rateUnit     string // denominator in rate (e.g., "hr" in "$/hr")
+		timeUnit     string // unit for time value (e.g., "hours")
 		shouldCancel bool
 	}{
 		// hr variations
@@ -557,19 +557,19 @@ func TestUnitCancellationVariations(t *testing.T) {
 		{"hr and hour", "hr", "hour", true},
 		{"hr and h", "hr", "h", true},
 		{"hr and hr", "hr", "hr", true},
-		
+
 		// hour variations
 		{"hour and hours", "hour", "hours", true},
 		{"hour and hour", "hour", "hour", true},
 		{"hour and h", "hour", "h", true},
 		{"hour and hr", "hour", "hr", true},
-		
+
 		// h variations
 		{"h and hours", "h", "hours", true},
 		{"h and hour", "h", "hour", true},
 		{"h and h", "h", "h", true},
 		{"h and hr", "h", "hr", true},
-		
+
 		// hours variations
 		{"hours and hours", "hours", "hours", true},
 		{"hours and hour", "hours", "hour", true},

@@ -1,6 +1,6 @@
 package constants
 
-import "github.com/andrewneudegg/calc/pkg/units"
+import "github.com/wburningham/calc/pkg/units"
 
 // initElectromagnetic initializes electromagnetic constants.
 // Values are from CODATA 2018 recommended values.
@@ -17,7 +17,7 @@ func (s *System) initElectromagnetic() {
 		"Vacuum permeability (magnetic constant)",
 		"electromagnetic",
 	)
-	
+
 	// Vacuum permittivity (electric constant)
 	s.addConstant(
 		"vacuum_permittivity",
@@ -28,7 +28,7 @@ func (s *System) initElectromagnetic() {
 		"Vacuum permittivity (electric constant)",
 		"electromagnetic",
 	)
-	
+
 	// Coulomb constant (ke)
 	s.addConstant(
 		"coulomb",
@@ -39,7 +39,7 @@ func (s *System) initElectromagnetic() {
 		"Coulomb constant (1/(4πε_0))",
 		"electromagnetic",
 	)
-	
+
 	// Impedance of free space
 	s.addConstant(
 		"impedance_vacuum",
@@ -50,7 +50,7 @@ func (s *System) initElectromagnetic() {
 		"Characteristic impedance of vacuum",
 		"electromagnetic",
 	)
-	
+
 	// Bohr magneton
 	s.addConstant(
 		"bohr_magneton",
@@ -61,7 +61,7 @@ func (s *System) initElectromagnetic() {
 		"Bohr magneton",
 		"electromagnetic",
 	)
-	
+
 	// Nuclear magneton
 	s.addConstant(
 		"nuclear_magneton",

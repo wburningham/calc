@@ -4,10 +4,10 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/andrewneudegg/calc/pkg/currency"
-	"github.com/andrewneudegg/calc/pkg/evaluator"
-	"github.com/andrewneudegg/calc/pkg/settings"
-	"github.com/andrewneudegg/calc/pkg/units"
+	"github.com/wburningham/calc/pkg/currency"
+	"github.com/wburningham/calc/pkg/evaluator"
+	"github.com/wburningham/calc/pkg/settings"
+	"github.com/wburningham/calc/pkg/units"
 )
 
 // Suggestion represents a single autocomplete suggestion.
@@ -264,7 +264,7 @@ func getLastWord(input string) string {
 			return ""
 		}
 	}
-	
+
 	// Find the last word boundary
 	words := strings.FieldsFunc(input, isWordDelimiter)
 	if len(words) == 0 {

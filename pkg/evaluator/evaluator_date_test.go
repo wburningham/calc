@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/andrewneudegg/calc/pkg/lexer"
-	"github.com/andrewneudegg/calc/pkg/parser"
+	"github.com/wburningham/calc/pkg/lexer"
+	"github.com/wburningham/calc/pkg/parser"
 )
 
 // TestDateArithmeticWithKeywords tests date arithmetic using keywords like "today"

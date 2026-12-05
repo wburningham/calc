@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/andrewneudegg/calc/pkg/evaluator"
-	"github.com/andrewneudegg/calc/pkg/settings"
+	"github.com/wburningham/calc/pkg/evaluator"
+	"github.com/wburningham/calc/pkg/settings"
 )
 
 // Formatter formats values according to settings.
@@ -97,7 +97,7 @@ func (f *Formatter) formatNumber(n float64) string {
 // formatNumberSmart formats a number, using scientific notation for very small/large values
 func (f *Formatter) formatNumberSmart(n float64) string {
 	absN := math.Abs(n)
-	
+
 	// Use scientific notation when the number would round to zero with current precision
 	// or when the number is very large (>= 1 million)
 	// This helps display physical constants properly
@@ -109,7 +109,7 @@ func (f *Formatter) formatNumberSmart(n float64) string {
 			return fmt.Sprintf("%.*e", f.settings.Precision, n)
 		}
 	}
-	
+
 	// Otherwise use normal formatting
 	return f.formatNumber(n)
 }

@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/andrewneudegg/calc/pkg/evaluator"
-	"github.com/andrewneudegg/calc/pkg/lexer"
-	"github.com/andrewneudegg/calc/pkg/parser"
+	"github.com/wburningham/calc/pkg/evaluator"
+	"github.com/wburningham/calc/pkg/lexer"
+	"github.com/wburningham/calc/pkg/parser"
 )
 
 // TestCompoundUnitsWithCurrencySymbols tests currency values with compound units using / and per

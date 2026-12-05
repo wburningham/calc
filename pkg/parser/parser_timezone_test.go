@@ -3,7 +3,7 @@ package parser
 import (
 	"testing"
 
-	"github.com/andrewneudegg/calc/pkg/lexer"
+	"github.com/wburningham/calc/pkg/lexer"
 )
 
 func TestParseTimezoneConversion(t *testing.T) {
@@ -38,7 +38,7 @@ func TestParseTimezoneConversion(t *testing.T) {
 			expectError: false,
 			expectType:  "TimeConversionExpr",
 		},
-		
+
 		// Non-matching patterns (should not be parsed as timezone conversion)
 		{
 			name:        "9 am + 1 (no timezone)",

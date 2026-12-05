@@ -3,7 +3,7 @@ package parser
 import (
 	"testing"
 
-	"github.com/andrewneudegg/calc/pkg/lexer"
+	"github.com/wburningham/calc/pkg/lexer"
 )
 
 // Trailing comments should be ignored by the lexer so the parser sees a normal statement.

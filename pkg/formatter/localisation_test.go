@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/andrewneudegg/calc/pkg/evaluator"
-	"github.com/andrewneudegg/calc/pkg/settings"
+	"github.com/wburningham/calc/pkg/evaluator"
+	"github.com/wburningham/calc/pkg/settings"
 )
 
 // TestLocalisationNumberFormatting tests number formatting across multiple locales

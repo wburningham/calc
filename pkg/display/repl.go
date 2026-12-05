@@ -7,13 +7,13 @@ import (
 	"os"
 	"strings"
 
-	"github.com/andrewneudegg/calc/pkg/commands"
-	"github.com/andrewneudegg/calc/pkg/evaluator"
-	"github.com/andrewneudegg/calc/pkg/formatter"
-	"github.com/andrewneudegg/calc/pkg/graph"
-	"github.com/andrewneudegg/calc/pkg/lexer"
-	"github.com/andrewneudegg/calc/pkg/parser"
-	"github.com/andrewneudegg/calc/pkg/settings"
+	"github.com/wburningham/calc/pkg/commands"
+	"github.com/wburningham/calc/pkg/evaluator"
+	"github.com/wburningham/calc/pkg/formatter"
+	"github.com/wburningham/calc/pkg/graph"
+	"github.com/wburningham/calc/pkg/lexer"
+	"github.com/wburningham/calc/pkg/parser"
+	"github.com/wburningham/calc/pkg/settings"
 )
 
 // Line represents a single calculation line.
@@ -65,14 +65,14 @@ func NewREPL() *REPL {
 		depGraph:  graph.NewGraph(),
 		theme:     DefaultTheme(),
 	}
-	
+
 	// Initialize autocomplete engine
 	r.autocomplete = NewAutocompleteEngine(env, env.Units(), env.Currency(), sett)
-	
+
 	// Set up history function for prev support
 	env.SetHistoryFunc(r.getHistoryValue)
 	env.SetAbsoluteHistoryFunc(r.getAbsoluteHistoryValue)
-	
+
 	// Wire workspace handlers for :save and :open
 	r.commands.SaveWorkspace = r.saveWorkspace
 	r.commands.LoadWorkspace = r.loadWorkspace
@@ -252,7 +252,7 @@ func (r *REPL) clearWorkspace() error {
 	// Reset evaluation environment and evaluator (clears variables and systems)
 	r.env = evaluator.NewEnvironment()
 	r.eval = evaluator.New(r.env)
-	
+
 	// Re-wire history function
 	r.env.SetHistoryFunc(r.getHistoryValue)
 	r.env.SetAbsoluteHistoryFunc(r.getAbsoluteHistoryValue)
@@ -299,7 +299,7 @@ func (r *REPL) loadWorkspace(filename string) error {
 	r.nextID = 1
 	r.env = evaluator.NewEnvironment()
 	r.eval = evaluator.New(r.env)
-	
+
 	// Re-wire history function
 	r.env.SetHistoryFunc(r.getHistoryValue)
 	r.env.SetAbsoluteHistoryFunc(r.getAbsoluteHistoryValue)
@@ -404,16 +404,16 @@ func (r *REPL) Env() *evaluator.Environment {
 func (r *REPL) getHistoryValue(offset int) (evaluator.Value, error) {
 	// Calculate the line ID to retrieve
 	targetID := r.nextID - 1 - offset
-	
+
 	if targetID < 1 {
 		return evaluator.Value{}, fmt.Errorf("no previous result at offset %d", offset)
 	}
-	
+
 	line, ok := r.lines[targetID]
 	if !ok {
 		return evaluator.Value{}, fmt.Errorf("no result found for prev~%d", offset)
 	}
-	
+
 	// Return the result of that line
 	return line.Result, nil
 }
@@ -424,12 +424,12 @@ func (r *REPL) getAbsoluteHistoryValue(lineID int) (evaluator.Value, error) {
 	if lineID < 1 {
 		return evaluator.Value{}, fmt.Errorf("line number must be positive, got %d", lineID)
 	}
-	
+
 	line, ok := r.lines[lineID]
 	if !ok {
 		return evaluator.Value{}, fmt.Errorf("no result found for line %d", lineID)
 	}
-	
+
 	// Return the result of that line
 	return line.Result, nil
 }

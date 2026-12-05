@@ -1,6 +1,6 @@
 package constants
 
-import "github.com/andrewneudegg/calc/pkg/units"
+import "github.com/wburningham/calc/pkg/units"
 
 // initUniversal initializes universal and astronomical constants.
 // Values are from IAU 2015 Resolution B3 and other standard references.
@@ -15,7 +15,7 @@ func (s *System) initUniversal() {
 		"Newtonian constant of gravitation",
 		"universal",
 	)
-	
+
 	// Standard gravity (Earth surface)
 	s.addConstant(
 		"standard_gravity",
@@ -26,7 +26,7 @@ func (s *System) initUniversal() {
 		"Standard acceleration due to gravity",
 		"universal",
 	)
-	
+
 	// Stefan-Boltzmann constant
 	s.addConstant(
 		"stefan_boltzmann",
@@ -37,7 +37,7 @@ func (s *System) initUniversal() {
 		"Stefan-Boltzmann constant",
 		"universal",
 	)
-	
+
 	// Astronomical unit
 	s.addConstant(
 		"astronomical_unit",
@@ -48,7 +48,7 @@ func (s *System) initUniversal() {
 		"Astronomical unit (mean Earth-Sun distance)",
 		"universal",
 	)
-	
+
 	// Light year
 	s.addConstant(
 		"light_year",
@@ -59,7 +59,7 @@ func (s *System) initUniversal() {
 		"Light year",
 		"universal",
 	)
-	
+
 	// Parsec
 	s.addConstant(
 		"parsec",
@@ -70,7 +70,7 @@ func (s *System) initUniversal() {
 		"Parsec",
 		"universal",
 	)
-	
+
 	// Solar mass
 	s.addConstant(
 		"solar_mass",
@@ -81,7 +81,7 @@ func (s *System) initUniversal() {
 		"Solar mass",
 		"universal",
 	)
-	
+
 	// Earth mass
 	s.addConstant(
 		"earth_mass",
@@ -92,7 +92,7 @@ func (s *System) initUniversal() {
 		"Earth mass",
 		"universal",
 	)
-	
+
 	// Solar radius
 	s.addConstant(
 		"solar_radius",
@@ -103,7 +103,7 @@ func (s *System) initUniversal() {
 		"Solar radius",
 		"universal",
 	)
-	
+
 	// Earth radius (mean)
 	s.addConstant(
 		"earth_radius",
@@ -114,7 +114,7 @@ func (s *System) initUniversal() {
 		"Mean Earth radius",
 		"universal",
 	)
-	
+
 	// Hubble constant (approximate, varies with measurement)
 	s.addConstant(
 		"hubble",

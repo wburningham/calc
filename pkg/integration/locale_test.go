@@ -3,11 +3,11 @@ package integration
 import (
 	"testing"
 
-	"github.com/andrewneudegg/calc/pkg/evaluator"
-	"github.com/andrewneudegg/calc/pkg/formatter"
-	"github.com/andrewneudegg/calc/pkg/lexer"
-	"github.com/andrewneudegg/calc/pkg/parser"
-	"github.com/andrewneudegg/calc/pkg/settings"
+	"github.com/wburningham/calc/pkg/evaluator"
+	"github.com/wburningham/calc/pkg/formatter"
+	"github.com/wburningham/calc/pkg/lexer"
+	"github.com/wburningham/calc/pkg/parser"
+	"github.com/wburningham/calc/pkg/settings"
 )
 
 // TestLocaleIntegrationUSFormat tests complete workflow with US format
@@ -80,7 +80,7 @@ func TestLocaleIntegrationEuropeanFormat(t *testing.T) {
 			s.Locale = "de_DE" // European locale for parsing
 			env := evaluator.NewEnvironment()
 			e := evaluator.New(env)
-			
+
 			// Use UK locale for formatting (output)
 			sFormat := settings.Default()
 			sFormat.Locale = "en_GB"
@@ -113,8 +113,8 @@ func TestLocaleWithVariables(t *testing.T) {
 	tests := []struct {
 		name       string
 		locale     string
-		statements []string    // Sequence of statements to execute
-		checks     []struct {  // Values to check after executing statements
+		statements []string   // Sequence of statements to execute
+		checks     []struct { // Values to check after executing statements
 			varName  string
 			expected float64
 		}

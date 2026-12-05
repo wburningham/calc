@@ -3,7 +3,7 @@ package integration
 import (
 	"testing"
 
-	"github.com/andrewneudegg/calc/pkg/display"
+	"github.com/wburningham/calc/pkg/display"
 )
 
 func TestREPL_PrevFeature(t *testing.T) {
@@ -234,11 +234,11 @@ func TestREPL_PrevAbsoluteFeature(t *testing.T) {
 		{
 			name: "prev#15 from issue example",
 			inputs: []string{
-				"10", // line 1
-				"11", // line 2
-				"12", // line 3
-				"13", // line 4
-				"prev~3",     // line 5: should be 10
+				"10",          // line 1
+				"11",          // line 2
+				"12",          // line 3
+				"13",          // line 4
+				"prev~3",      // line 5: should be 10
 				"prev~4 + 10", // line 6: should be 20
 				"prev~4 * 10", // line 7: should be 110
 				"prev#7 * 42", // line 8: should be 4620 (110 * 42)

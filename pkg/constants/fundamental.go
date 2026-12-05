@@ -1,6 +1,6 @@
 package constants
 
-import "github.com/andrewneudegg/calc/pkg/units"
+import "github.com/wburningham/calc/pkg/units"
 
 // initFundamental initializes fundamental physical constants.
 // Values are from CODATA 2018 recommended values.
@@ -17,7 +17,7 @@ func (s *System) initFundamental() {
 		"Speed of light in vacuum",
 		"fundamental",
 	)
-	
+
 	// Planck constant
 	s.addConstant(
 		"planck",
@@ -28,7 +28,7 @@ func (s *System) initFundamental() {
 		"Planck constant",
 		"fundamental",
 	)
-	
+
 	// Reduced Planck constant (h-bar)
 	s.addConstant(
 		"planck_reduced",
@@ -39,7 +39,7 @@ func (s *System) initFundamental() {
 		"Reduced Planck constant (ℏ = h/2π)",
 		"fundamental",
 	)
-	
+
 	// Elementary charge
 	s.addConstant(
 		"elementary_charge",
@@ -50,7 +50,7 @@ func (s *System) initFundamental() {
 		"Elementary charge",
 		"fundamental",
 	)
-	
+
 	// Electron mass
 	s.addConstant(
 		"electron_mass",
@@ -61,7 +61,7 @@ func (s *System) initFundamental() {
 		"Electron rest mass",
 		"fundamental",
 	)
-	
+
 	// Proton mass
 	s.addConstant(
 		"proton_mass",
@@ -72,7 +72,7 @@ func (s *System) initFundamental() {
 		"Proton rest mass",
 		"fundamental",
 	)
-	
+
 	// Neutron mass
 	s.addConstant(
 		"neutron_mass",
@@ -83,7 +83,7 @@ func (s *System) initFundamental() {
 		"Neutron rest mass",
 		"fundamental",
 	)
-	
+
 	// Fine-structure constant (dimensionless)
 	s.addConstant(
 		"fine_structure",
@@ -94,7 +94,7 @@ func (s *System) initFundamental() {
 		"Fine-structure constant (α ≈ 1/137)",
 		"fundamental",
 	)
-	
+
 	// Rydberg constant
 	s.addConstant(
 		"rydberg",
@@ -105,7 +105,7 @@ func (s *System) initFundamental() {
 		"Rydberg constant",
 		"fundamental",
 	)
-	
+
 	// Avogadro constant
 	s.addConstant(
 		"avogadro",
@@ -116,7 +116,7 @@ func (s *System) initFundamental() {
 		"Avogadro constant",
 		"fundamental",
 	)
-	
+
 	// Boltzmann constant
 	s.addConstant(
 		"boltzmann",
@@ -127,7 +127,7 @@ func (s *System) initFundamental() {
 		"Boltzmann constant",
 		"fundamental",
 	)
-	
+
 	// Gas constant
 	s.addConstant(
 		"gas_constant",

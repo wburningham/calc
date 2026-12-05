@@ -3,7 +3,7 @@ package parser
 import (
 	"testing"
 
-	"github.com/andrewneudegg/calc/pkg/lexer"
+	"github.com/wburningham/calc/pkg/lexer"
 )
 
 func TestParser_Prev(t *testing.T) {
@@ -208,7 +208,7 @@ func TestParser_PrevValidation(t *testing.T) {
 
 			p := New(tokens)
 			_, err := p.Parse()
-			
+
 			if tt.expectError && err == nil {
 				t.Errorf("Expected error but got none")
 			}

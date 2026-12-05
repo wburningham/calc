@@ -3,7 +3,7 @@ package parser
 import (
 	"testing"
 
-	"github.com/andrewneudegg/calc/pkg/lexer"
+	"github.com/wburningham/calc/pkg/lexer"
 )
 
 func TestParseArgDirective(t *testing.T) {
@@ -46,35 +46,35 @@ func TestParseArgDirective(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			l := lexer.New(tt.input)
 			tokens := l.AllTokens()
-			
+
 			// Remove EOF token
 			if len(tokens) > 0 && tokens[len(tokens)-1].Type == lexer.TokenEOF {
 				tokens = tokens[:len(tokens)-1]
 			}
-			
+
 			p := New(tokens)
 			expr, err := p.Parse()
-			
+
 			if tt.wantErr {
 				if err == nil {
 					t.Errorf("expected error but got none")
 				}
 				return
 			}
-			
+
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
-			
+
 			argExpr, ok := expr.(*ArgDirectiveExpr)
 			if !ok {
 				t.Fatalf("expected *ArgDirectiveExpr, got %T", expr)
 			}
-			
+
 			if argExpr.Name != tt.wantName {
 				t.Errorf("Name = %q, want %q", argExpr.Name, tt.wantName)
 			}
-			
+
 			if argExpr.Prompt != tt.wantPrompt {
 				t.Errorf("Prompt = %q, want %q", argExpr.Prompt, tt.wantPrompt)
 			}

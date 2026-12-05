@@ -3,7 +3,7 @@ package display
 import (
 	"strings"
 
-	"github.com/andrewneudegg/calc/pkg/lexer"
+	"github.com/wburningham/calc/pkg/lexer"
 )
 
 // Highlighter colorizes input using a Theme and the project's lexer.

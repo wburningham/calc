@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/andrewneudegg/calc/pkg/lexer"
-	"github.com/andrewneudegg/calc/pkg/parser"
+	"github.com/wburningham/calc/pkg/lexer"
+	"github.com/wburningham/calc/pkg/parser"
 )
 
 func TestEvaluator_Prev(t *testing.T) {
@@ -83,7 +83,7 @@ func TestEvaluator_Prev(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			env := NewEnvironment()
-			
+
 			// Set up history function
 			env.SetHistoryFunc(func(offset int) (Value, error) {
 				idx := len(tt.history) - 1 - offset
@@ -147,7 +147,7 @@ func TestEvaluator_PrevWithoutHistory(t *testing.T) {
 
 func TestEvaluator_PrevOutOfRange(t *testing.T) {
 	env := NewEnvironment()
-	
+
 	// Set up history function with only one item
 	env.SetHistoryFunc(func(offset int) (Value, error) {
 		if offset > 0 {
@@ -231,7 +231,7 @@ func TestEvaluator_PrevAbsolute(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			env := NewEnvironment()
-			
+
 			// Set up absolute history function
 			env.SetAbsoluteHistoryFunc(func(lineID int) (Value, error) {
 				val, ok := tt.history[lineID]
@@ -295,7 +295,7 @@ func TestEvaluator_PrevAbsoluteWithoutHistory(t *testing.T) {
 
 func TestEvaluator_PrevAbsoluteOutOfRange(t *testing.T) {
 	env := NewEnvironment()
-	
+
 	// Set up absolute history function with limited data
 	env.SetAbsoluteHistoryFunc(func(lineID int) (Value, error) {
 		if lineID == 5 {

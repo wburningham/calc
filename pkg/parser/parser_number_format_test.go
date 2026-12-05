@@ -3,7 +3,7 @@ package parser
 import (
 	"testing"
 
-	"github.com/andrewneudegg/calc/pkg/lexer"
+	"github.com/wburningham/calc/pkg/lexer"
 )
 
 func TestParserNormalizeNumber(t *testing.T) {
@@ -32,7 +32,7 @@ func TestParserNormalizeNumber(t *testing.T) {
 		{"1.5", "1.5", "en_US"},            // US decimal
 
 		// Edge cases with single separator - European locale
-		{"100.000", "100000", "de_DE"},   // European thousands
+		{"100.000", "100000", "de_DE"},     // European thousands
 		{"50.000,50", "50000.50", "de_DE"}, // European format
 		{"1,5", "1.5", "de_DE"},            // European decimal
 

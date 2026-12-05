@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/andrewneudegg/calc/pkg/evaluator"
-	"github.com/andrewneudegg/calc/pkg/lexer"
-	"github.com/andrewneudegg/calc/pkg/parser"
+	"github.com/wburningham/calc/pkg/evaluator"
+	"github.com/wburningham/calc/pkg/lexer"
+	"github.com/wburningham/calc/pkg/parser"
 )
 
 func TestPhysicalConstants(t *testing.T) {
@@ -76,15 +76,14 @@ func TestPhysicalConstants(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			env := evaluator.NewEnvironment()
-			
+
 			// Set up lexer with constant checker
 			l := lexer.New(tt.input)
 			l.SetConstantChecker(env.Constants().IsConstant)
-			
+
 			tokens := l.AllTokens()
 			p := parser.New(tokens)
 			expr, err := p.Parse()
-
 			if err != nil {
 				t.Fatalf("Parser error: %v", err)
 			}
@@ -147,11 +146,10 @@ func TestConstantArithmetic(t *testing.T) {
 			env := evaluator.NewEnvironment()
 			l := lexer.New(tt.input)
 			l.SetConstantChecker(env.Constants().IsConstant)
-			
+
 			tokens := l.AllTokens()
 			p := parser.New(tokens)
 			expr, err := p.Parse()
-
 			if err != nil {
 				t.Fatalf("Parser error: %v", err)
 			}
@@ -186,11 +184,10 @@ func TestConstantCaseInsensitive(t *testing.T) {
 			env := evaluator.NewEnvironment()
 			l := lexer.New(tt.input)
 			l.SetConstantChecker(env.Constants().IsConstant)
-			
+
 			tokens := l.AllTokens()
 			p := parser.New(tokens)
 			expr, err := p.Parse()
-
 			if err != nil {
 				t.Fatalf("Parser error: %v", err)
 			}

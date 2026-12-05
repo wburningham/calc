@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/andrewneudegg/calc/pkg/lexer"
-	"github.com/andrewneudegg/calc/pkg/parser"
+	"github.com/wburningham/calc/pkg/lexer"
+	"github.com/wburningham/calc/pkg/parser"
 )
 
 // Helper function to parse and evaluate an expression
@@ -768,6 +768,7 @@ func TestVariableChaining(t *testing.T) {
 		}
 	}
 } // TestCompoundUnits tests multiplication and division of units
+
 func TestCompoundUnits(t *testing.T) {
 	tests := []struct {
 		input string

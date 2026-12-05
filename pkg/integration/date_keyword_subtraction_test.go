@@ -3,7 +3,7 @@ package integration
 import (
 	"testing"
 
-	"github.com/andrewneudegg/calc/pkg/evaluator"
+	"github.com/wburningham/calc/pkg/evaluator"
 )
 
 // TestDateKeywordSubtractionIntegration tests date subtraction with date keywords like "today"

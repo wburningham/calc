@@ -3,7 +3,7 @@ package integration
 import (
 	"testing"
 
-	"github.com/andrewneudegg/calc/pkg/display"
+	"github.com/wburningham/calc/pkg/display"
 )
 
 func TestInlineCommentsAreIgnored_SimpleAssign(t *testing.T) {

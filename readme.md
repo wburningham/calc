@@ -29,7 +29,7 @@ Terminal calculator with units, currency conversion, and natural language expres
 curl -fsSL https://raw.githubusercontent.com/AndrewNeudegg/calc/main/install.sh | sh
 ```
 
-Or download manually from [releases](https://github.com/AndrewNeudegg/calc/releases).
+Or download manually from [releases](https://github.com/wburningham/calc/releases).
 
 ### Build from Source
 

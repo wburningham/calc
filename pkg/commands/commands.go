@@ -5,9 +5,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/andrewneudegg/calc/pkg/constants"
-	"github.com/andrewneudegg/calc/pkg/settings"
-	"github.com/andrewneudegg/calc/pkg/timezone"
+	"github.com/wburningham/calc/pkg/constants"
+	"github.com/wburningham/calc/pkg/settings"
+	"github.com/wburningham/calc/pkg/timezone"
 )
 
 // Handler handles command execution.

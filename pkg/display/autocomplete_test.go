@@ -3,10 +3,10 @@ package display
 import (
 	"testing"
 
-	"github.com/andrewneudegg/calc/pkg/currency"
-	"github.com/andrewneudegg/calc/pkg/evaluator"
-	"github.com/andrewneudegg/calc/pkg/settings"
-	"github.com/andrewneudegg/calc/pkg/units"
+	"github.com/wburningham/calc/pkg/currency"
+	"github.com/wburningham/calc/pkg/evaluator"
+	"github.com/wburningham/calc/pkg/settings"
+	"github.com/wburningham/calc/pkg/units"
 )
 
 func TestAutocompleteSuggestsCommands(t *testing.T) {

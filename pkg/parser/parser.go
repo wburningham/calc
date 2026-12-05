@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/andrewneudegg/calc/pkg/lexer"
+	"github.com/wburningham/calc/pkg/lexer"
 )
 
 // Parser parses tokens into an AST.
@@ -186,7 +186,7 @@ func (p *Parser) isEuropeanLocale() bool {
 	case "de_DE", "de_AT", "de_CH", // German
 		"fr_FR", "fr_BE", "fr_CH", // French
 		"es_ES", "es_MX", "es_AR", // Spanish
-		"it_IT", // Italian
+		"it_IT",          // Italian
 		"nl_NL", "nl_BE", // Dutch
 		"pt_PT", "pt_BR", // Portuguese
 		"pl_PL", // Polish
@@ -500,10 +500,10 @@ func (p *Parser) tryWrapWithConversion(expr Expr) (Expr, bool) {
 		p.advance()
 		toUnit := p.current().Literal
 		p.advance()
-		
+
 		// Check for "business days" or similar multi-word units
 		toUnit, _ = p.parseBusinessDayUnit(toUnit)
-		
+
 		if p.current().Type == lexer.TokenPer {
 			p.advance()
 			if p.current().Type == lexer.TokenUnit {
@@ -654,7 +654,7 @@ func (p *Parser) parseConversion() (Expr, error) {
 		p.advance()
 		toUnit := p.current().Literal
 		p.advance()
-		
+
 		// Check for "business days" or similar multi-word units
 		toUnit, _ = p.parseBusinessDayUnit(toUnit)
 
@@ -739,7 +739,7 @@ func (p *Parser) parseAdditive() (Expr, error) {
 					// Check what comes after "and"
 					nextTok := p.peek(1)
 					isNumberWord := false
-					
+
 					// Check if next token is a number word
 					if nextTok.Type == lexer.TokenIdent && lexer.IsNumberWord(nextTok.Literal, "en_GB") {
 						isNumberWord = true
@@ -747,7 +747,7 @@ func (p *Parser) parseAdditive() (Expr, error) {
 						// "three" is a special keyword
 						isNumberWord = true
 					}
-					
+
 					if isNumberWord {
 						return nil, fmt.Errorf("invalid syntax: cannot mix numeric literals with number words using 'and' (e.g., '100000 and three')")
 					}
@@ -991,7 +991,7 @@ func (p *Parser) parsePostfix() (Expr, error) {
 					p.advance() // consume timezone
 					p.advance() // consume "in"
 					toTz := p.parseLocationName()
-					
+
 					// Convert am/pm time to 24-hour format
 					hour := int(numExpr.Value)
 					if ampm == "pm" && hour != 12 {
@@ -1013,7 +1013,7 @@ func (p *Parser) parsePostfix() (Expr, error) {
 			}
 		}
 	}
-	
+
 	// Check for timezone after time value: "10:00 EST in UTC"
 	if unitExpr, ok := expr.(*UnitExpr); ok {
 		if unitExpr.Unit == "time" {
@@ -1025,25 +1025,25 @@ func (p *Parser) parsePostfix() (Expr, error) {
 				p.advance() // consume timezone
 				p.advance() // consume "in"
 				toTz := p.parseLocationName()
-				
+
 				// Extract the time value from the UnitExpr
 				if numExpr, ok := unitExpr.Value.(*NumberExpr); ok {
 					// Convert decimal hours back to time with proper rounding
 					hours := int(numExpr.Value)
 					minutesFloat := (numExpr.Value - float64(hours)) * 60.0
 					minutes := int(minutesFloat + 0.5) // Round to nearest minute
-					
+
 					// Handle minute overflow (e.g., 11:59.5 rounds to 11:60 -> 12:00)
 					if minutes >= 60 {
 						hours++
 						minutes = 0
 					}
-					
+
 					// Handle hour overflow (e.g., 23:60 -> 00:00 next day)
 					if hours >= 24 {
 						hours = hours % 24
 					}
-					
+
 					now := time.Now().UTC()
 					timeValue := time.Date(now.Year(), now.Month(), now.Day(), hours, minutes, 0, 0, time.UTC)
 					return &TimeConversionExpr{
@@ -1089,12 +1089,12 @@ func (p *Parser) parsePrimary() (Expr, error) {
 			return nil, fmt.Errorf("invalid number: %s", tok.Literal)
 		}
 		p.advance()
-		
+
 		// Check if this number is followed by scale words (e.g., "5 million")
 		if scaledVal, ok := p.tryParseNumericWithScale(val); ok {
 			return &NumberExpr{Value: scaledVal}, nil
 		}
-		
+
 		return &NumberExpr{Value: val}, nil
 
 	case lexer.TokenString:
@@ -1444,7 +1444,7 @@ func (p *Parser) parseDateKeyword() (Expr, error) {
 		if p.current().Type == lexer.TokenUnit || p.current().Type == lexer.TokenIdent {
 			unit = p.current().Literal
 			p.advance()
-			
+
 			// Check for "business days" or "business weeks" pattern
 			unit, _ = p.parseBusinessDayUnit(unit)
 		}
@@ -1597,10 +1597,10 @@ done:
 // Returns the combined value and true if successful, or 0 and false if not applicable
 func (p *Parser) tryParseNumericWithScale(numericValue float64) (float64, bool) {
 	startPos := p.pos
-	
+
 	// Check if the next token is a scale word or starts a sequence with scale words
 	tok := p.current()
-	
+
 	// Reject pattern: number + connector word (e.g., "100000 and three")
 	if tok.Type == lexer.TokenIdent && lexer.IsConnectorWord(tok.Literal) {
 		// Peek ahead to see if there's a number word after the connector
@@ -1612,20 +1612,20 @@ func (p *Parser) tryParseNumericWithScale(numericValue float64) (float64, bool) 
 		}
 		// If it's just a connector not followed by number words, continue normally
 	}
-	
+
 	// Collect scale words that follow the number
 	var scaleWords []string
 	var foundScale bool
-	
+
 	for {
 		tok := p.current()
-		
+
 		if tok.Type != lexer.TokenIdent {
 			break
 		}
-		
+
 		word := tok.Literal
-		
+
 		// Check if this is a scale word
 		if lexer.IsScaleWord(word, "en_GB") {
 			scaleWords = append(scaleWords, word)
@@ -1640,13 +1640,13 @@ func (p *Parser) tryParseNumericWithScale(numericValue float64) (float64, bool) 
 			break
 		}
 	}
-	
+
 	if !foundScale {
 		// No scale words found, restore position
 		p.pos = startPos
 		return 0, false
 	}
-	
+
 	// Parse the scale words to get the multiplier
 	scaleValue, ok := lexer.ParseNumberWords(scaleWords, "en_GB")
 	if !ok {
@@ -1654,12 +1654,12 @@ func (p *Parser) tryParseNumericWithScale(numericValue float64) (float64, bool) 
 		p.pos = startPos
 		return 0, false
 	}
-	
+
 	// If the scale is >= 100, multiply the numeric value by it
 	if scaleValue >= 100 {
 		return numericValue * scaleValue, true
 	}
-	
+
 	// For other cases, restore and return false
 	p.pos = startPos
 	return 0, false

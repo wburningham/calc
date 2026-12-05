@@ -5,19 +5,19 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/andrewneudegg/calc/pkg/evaluator"
-	"github.com/andrewneudegg/calc/pkg/lexer"
-	"github.com/andrewneudegg/calc/pkg/parser"
+	"github.com/wburningham/calc/pkg/evaluator"
+	"github.com/wburningham/calc/pkg/lexer"
+	"github.com/wburningham/calc/pkg/parser"
 )
 
 // TestBusinessTimeUnitConversions tests the conversion of business time units to other time units.
 // This addresses the issue where business days couldn't be chained into hours.
 func TestBusinessTimeUnitConversions(t *testing.T) {
 	tests := []struct {
-		name     string
-		input    string
-		expected float64
-		unit     string
+		name      string
+		input     string
+		expected  float64
+		unit      string
 		tolerance float64
 	}{
 		// Business day to time unit conversions
@@ -181,7 +181,6 @@ func TestBusinessTimeUnitConversions(t *testing.T) {
 			toks := l.AllTokens()
 			p := parser.New(toks)
 			expr, err := p.Parse()
-
 			if err != nil {
 				t.Fatalf("parser error: %v", err)
 			}
@@ -225,8 +224,8 @@ func TestBusinessTimeUnitWithDateDifferences(t *testing.T) {
 		{
 			name:      "date difference to business days to hours",
 			input:     "15/01/2024 - 01/01/2024 in business days in hours",
-			expectMin: 70,   // 10 business days * 8 hours - some margin
-			expectMax: 90,   // 10 business days * 8 hours + some margin
+			expectMin: 70, // 10 business days * 8 hours - some margin
+			expectMax: 90, // 10 business days * 8 hours + some margin
 			unit:      "hours",
 		},
 		{
@@ -244,7 +243,6 @@ func TestBusinessTimeUnitWithDateDifferences(t *testing.T) {
 			toks := l.AllTokens()
 			p := parser.New(toks)
 			expr, err := p.Parse()
-
 			if err != nil {
 				t.Fatalf("parser error: %v", err)
 			}
@@ -278,8 +276,8 @@ func TestBusinessTimeUnitWithDateDifferences(t *testing.T) {
 // TestBusinessTimeUnitVariants tests different spelling variants of business time units.
 func TestBusinessTimeUnitVariants(t *testing.T) {
 	tests := []struct {
-		name  string
-		input string
+		name     string
+		input    string
 		expected float64
 	}{
 		// Space variants (these are the main requirement)
@@ -301,7 +299,6 @@ func TestBusinessTimeUnitVariants(t *testing.T) {
 			toks := l.AllTokens()
 			p := parser.New(toks)
 			expr, err := p.Parse()
-
 			if err != nil {
 				t.Fatalf("parser error: %v", err)
 			}
@@ -375,7 +372,6 @@ func TestIssueReproduction(t *testing.T) {
 				toks := l.AllTokens()
 				p := parser.New(toks)
 				expr, err := p.Parse()
-
 				if err != nil {
 					if tt.shouldSucceed {
 						t.Fatalf("expression %d: parser error: %v", i+1, err)

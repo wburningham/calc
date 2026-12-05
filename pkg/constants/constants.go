@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/andrewneudegg/calc/pkg/units"
+	"github.com/wburningham/calc/pkg/units"
 )
 
 // Constant represents a physical constant with a value, unit, and description.
@@ -46,11 +46,11 @@ func (s *System) addConstant(name, symbol string, value float64, unit string, di
 		Description: description,
 		Category:    category,
 	}
-	
+
 	// Register by both name and symbol (case-insensitive)
 	key := strings.ToLower(name)
 	s.constants[key] = c
-	
+
 	if symbol != "" && symbol != name {
 		symKey := strings.ToLower(symbol)
 		s.constants[symKey] = c
@@ -77,14 +77,14 @@ func (s *System) ListConstants() []*Constant {
 	// Use a map to deduplicate (same constant may have multiple keys)
 	seen := make(map[*Constant]bool)
 	result := make([]*Constant, 0)
-	
+
 	for _, c := range s.constants {
 		if !seen[c] {
 			seen[c] = true
 			result = append(result, c)
 		}
 	}
-	
+
 	return result
 }
 
@@ -92,29 +92,29 @@ func (s *System) ListConstants() []*Constant {
 func (s *System) ListByCategory(category string) []*Constant {
 	seen := make(map[*Constant]bool)
 	result := make([]*Constant, 0)
-	
+
 	for _, c := range s.constants {
 		if !seen[c] && strings.EqualFold(c.Category, category) {
 			seen[c] = true
 			result = append(result, c)
 		}
 	}
-	
+
 	return result
 }
 
 // GetCategories returns all available categories.
 func (s *System) GetCategories() []string {
 	categorySet := make(map[string]bool)
-	
+
 	for _, c := range s.constants {
 		categorySet[c.Category] = true
 	}
-	
+
 	categories := make([]string, 0, len(categorySet))
 	for cat := range categorySet {
 		categories = append(categories, cat)
 	}
-	
+
 	return categories
 }
