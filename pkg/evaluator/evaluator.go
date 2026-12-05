@@ -96,11 +96,12 @@ func (e *Environment) Eval(expr parser.Expr) Value {
 // Evaluator evaluates expressions.
 type Evaluator struct {
 	env *Environment
+	now func() time.Time // clock for timezone queries; tests replace it
 }
 
 // New creates a new evaluator.
 func New(env *Environment) *Evaluator {
-	return &Evaluator{env: env}
+	return &Evaluator{env: env, now: time.Now}
 }
 
 // isBusinessDayUnit checks if the given unit string represents business days.
@@ -1207,17 +1208,11 @@ func (e *Evaluator) evalMonth(node *parser.MonthExpr) Value {
 }
 
 func (e *Evaluator) evalTimeInLocation(node *parser.TimeInLocationExpr) Value {
-	// Get current time in the specified location
-	loc, err := e.env.timezone.GetLocation(node.Location)
+	zone, err := e.env.timezone.Zone(node.Location)
 	if err != nil {
 		return NewError(err.Error())
 	}
-
-	// Get current UTC time and convert to target location
-	now := time.Now().UTC()
-	targetTime := now.Add(time.Duration(loc.Offset) * time.Hour)
-
-	return NewDate(targetTime)
+	return NewDate(e.now().In(zone))
 }
 
 func (e *Evaluator) evalTimeDifference(node *parser.TimeDifferenceExpr) Value {
@@ -1252,22 +1247,27 @@ func (e *Evaluator) evalTimeDifference(node *parser.TimeDifferenceExpr) Value {
 }
 
 func (e *Evaluator) evalTimeConversion(node *parser.TimeConversionExpr) Value {
-	// Start with current UTC time
-	var baseTime time.Time
+	fromZone, err := e.env.timezone.Zone(node.From)
+	if err != nil {
+		return NewError(err.Error())
+	}
+	toZone, err := e.env.timezone.Zone(node.To)
+	if err != nil {
+		return NewError(err.Error())
+	}
+
+	// Without a time, start from the current time in the source zone.
+	baseTime := e.now().In(fromZone)
 	if node.Time != nil {
 		timeVal := e.Eval(node.Time)
 		if timeVal.IsError() {
 			return timeVal
 		}
-		baseTime = timeVal.Date
-	} else {
-		// Get current time in source location (as UTC + offset)
-		fromLoc, err := e.env.timezone.GetLocation(node.From)
-		if err != nil {
-			return NewError(err.Error())
-		}
-		// Current time in the source location
-		baseTime = time.Now().UTC().Add(time.Duration(fromLoc.Offset) * time.Hour)
+		// The parser supplies only a clock time, so "11pm MST" means 11pm
+		// on today's date in MST, not on today's date in UTC.
+		clock := timeVal.Date
+		baseTime = time.Date(baseTime.Year(), baseTime.Month(), baseTime.Day(),
+			clock.Hour(), clock.Minute(), clock.Second(), 0, fromZone)
 	}
 
 	// Apply offset if provided
@@ -1302,23 +1302,7 @@ func (e *Evaluator) evalTimeConversion(node *parser.TimeConversionExpr) Value {
 		baseTime = baseTime.Add(offsetDuration)
 	}
 
-	// Convert to target location
-	// baseTime is now in the source timezone (UTC + source offset + any offset applied)
-	// To convert to target timezone, we need to: remove source offset, add target offset
-	toLoc, err := e.env.timezone.GetLocation(node.To)
-	if err != nil {
-		return NewError(err.Error())
-	}
-
-	fromLoc, err := e.env.timezone.GetLocation(node.From)
-	if err != nil {
-		return NewError(err.Error())
-	}
-
-	// Remove source timezone offset to get back to UTC, then add target offset
-	targetTime := baseTime.Add(time.Duration(toLoc.Offset-fromLoc.Offset) * time.Hour)
-
-	return NewDate(targetTime)
+	return NewDate(baseTime.In(toZone))
 }
 
 func (e *Evaluator) evalRate(node *parser.RateExpr) Value {

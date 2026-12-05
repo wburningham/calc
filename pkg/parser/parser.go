@@ -999,7 +999,7 @@ func (p *Parser) parsePostfix() (Expr, error) {
 					} else if ampm == "am" && hour == 12 {
 						hour = 0
 					}
-					// Create a TimeExpr for the time using UTC
+					// Only the clock matters. The evaluator anchors it to today in fromTz.
 					now := time.Now().UTC()
 					timeValue := time.Date(now.Year(), now.Month(), now.Day(), hour, 0, 0, 0, time.UTC)
 					return &TimeConversionExpr{
@@ -1044,6 +1044,7 @@ func (p *Parser) parsePostfix() (Expr, error) {
 						hours = hours % 24
 					}
 
+					// Only the clock matters. The evaluator anchors it to today in fromTz.
 					now := time.Now().UTC()
 					timeValue := time.Date(now.Year(), now.Month(), now.Day(), hours, minutes, 0, 0, time.UTC)
 					return &TimeConversionExpr{

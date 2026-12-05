@@ -16,12 +16,16 @@ type Location struct {
 // System manages timezone operations.
 type System struct {
 	locations map[string]*Location
+	// abbreviations holds the lowercased names of fixed-offset abbreviations
+	// such as "pst". Zone treats them as fixed offsets, not IANA zones.
+	abbreviations map[string]bool
 }
 
 // NewSystem creates a new timezone system.
 func NewSystem() *System {
 	s := &System{
-		locations: make(map[string]*Location),
+		locations:     make(map[string]*Location),
+		abbreviations: make(map[string]bool),
 	}
 	s.initLocations()
 	return s
@@ -1158,9 +1162,30 @@ func (s *System) initAbbreviations() {
 	}
 	
 	for _, loc := range abbreviations {
-		_ = s.AddLocation(&loc)
+		if s.AddLocation(&loc) == nil {
+			s.abbreviations[strings.ToLower(loc.Name)] = true
+		}
 	}
 }
+
+// Zone returns the time.Location for a location name. An abbreviation such
+// as "PST" is a fixed offset labeled with the abbreviation, so "PST" stays
+// UTC-8 year-round. Any other name uses its IANA zone, so DST applies.
+func (s *System) Zone(name string) (*time.Location, error) {
+	loc, err := s.GetLocation(name)
+	if err != nil {
+		return nil, err
+	}
+	if s.abbreviations[strings.ToLower(loc.Name)] {
+		return time.FixedZone(loc.Name, loc.Offset*int(time.Hour/time.Second)), nil
+	}
+	zone, err := time.LoadLocation(loc.IanaName)
+	if err != nil {
+		return nil, fmt.Errorf("load timezone %s: %w", loc.IanaName, err)
+	}
+	return zone, nil
+}
+
 // GetLocation retrieves a location by name.
 func (s *System) GetLocation(name string) (*Location, error) {
 	loc, ok := s.locations[strings.ToLower(name)]

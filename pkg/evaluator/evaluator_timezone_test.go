@@ -327,11 +327,11 @@ func TestTimeConversion(t *testing.T) {
 				if v.Date.IsZero() {
 					t.Error("Expected non-zero date")
 				}
-				// New York is UTC-5, subtract 2 hours, convert to Sydney (UTC+10)
-				// Offset: 10 - (-5) = 15
-				// Result: now - 5 - 2 + 15 = now + 8 hours
-				now := time.Now().UTC()
-				expected := now.Add(8 * time.Hour)
+				// Converting zones keeps the instant, so only the 2 hours move it.
+				if got := v.Date.Location().String(); got != "Australia/Sydney" {
+					t.Errorf("location = %s, want Australia/Sydney", got)
+				}
+				expected := time.Now().Add(-2 * time.Hour)
 				diff := v.Date.Sub(expected)
 				if diff < 0 {
 					diff = -diff
